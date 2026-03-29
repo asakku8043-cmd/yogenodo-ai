@@ -1,0 +1,382 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+#wrap{max-width:420px;margin:0 auto;padding:1rem 0.75rem 2rem;font-family:var(--font-sans);}
+
+.hdr{display:flex;align-items:center;gap:10px;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem;}
+.hdr-logo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.hdr-title{font-size:14px;font-weight:500;color:var(--color-text-primary);line-height:1.4;}
+.hdr-sub{font-size:11px;color:var(--color-text-secondary);}
+
+.prog-bar{height:3px;background:var(--color-background-secondary);border-radius:2px;margin-bottom:1.25rem;overflow:hidden;}
+.prog-fill{height:100%;background:#1D9E75;border-radius:2px;transition:width 0.5s ease;}
+
+.step-lbl{font-size:12px;color:var(--color-text-secondary);margin-bottom:0.75rem;}
+
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem;min-height:200px;}
+
+.bubble{max-width:88%;padding:10px 13px;font-size:14px;line-height:1.6;animation:pop 0.3s ease;}
+.bubble.ai{align-self:flex-start;background:var(--color-background-secondary);border-radius:14px 14px 14px 4px;color:var(--color-text-primary);}
+.bubble.usr{align-self:flex-end;background:#1D9E75;border-radius:14px 14px 4px 14px;color:#fff;}
+
+@keyframes pop{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+.typing{align-self:flex-start;background:var(--color-background-secondary);border-radius:14px 14px 14px 4px;padding:11px 14px;display:flex;gap:5px;align-items:center;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--color-text-secondary);animation:bob 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes bob{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+
+.opts{display:flex;flex-direction:column;gap:7px;margin-bottom:1rem;}
+.opt{padding:10px 13px;border:0.5px solid var(--color-border-secondary);border-radius:10px;background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s;}
+.opt:hover,.opt.on{background:#E1F5EE;border-color:#1D9E75;color:#085041;}
+
+.txt-row{display:flex;gap:7px;margin-bottom:1rem;}
+.txt-row input{flex:1;padding:10px 12px;border:0.5px solid var(--color-border-secondary);border-radius:10px;font-size:14px;background:var(--color-background-primary);color:var(--color-text-primary);}
+.txt-row input:focus{outline:none;border-color:#1D9E75;}
+.txt-row input::placeholder{color:var(--color-text-secondary);}
+.send{padding:10px 16px;background:#1D9E75;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;}
+.send:hover{background:#0F6E56;}
+.send:disabled{background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:default;}
+
+.multi-next{display:flex;justify-content:flex-end;margin-bottom:1rem;}
+.nxt{padding:9px 20px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;}
+.nxt:hover{background:#0F6E56;}
+.nxt:disabled{background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:default;}
+
+.sum-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem;}
+.sum-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.04em;margin-bottom:.75rem;}
+.sum-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:9px;font-size:14px;color:var(--color-text-primary);line-height:1.5;}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap;flex-shrink:0;}
+.tg{background:#E1F5EE;color:#085041;}
+.ta{background:#FAEEDA;color:#633806;}
+.tr{background:#FCEBEB;color:#501313;}
+
+.restart{padding:9px 18px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;margin-top:.5rem;}
+.restart:hover{background:#0F6E56;}
+
+.hidden{display:none!important;}
+</style>
+
+<div id="wrap">
+  <div class="hdr">
+    <img class="hdr-logo" src="/mnt/user-data/uploads/C053573230.jpg" alt="養源堂ロゴ" onerror="this.style.display='none';document.getElementById('fallback-icon').style.display='flex';" />
+    <div id="fallback-icon" style="display:none;width:40px;height:40px;border-radius:50%;background:#1D6B3A;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:#D4AF37;font-weight:bold;">養</div>
+    <div>
+      <div class="hdr-title">鍼灸治療院養源堂 西小山院</div>
+      <div class="hdr-sub">からだの問診 ・ 回答に合わせて質問が変わります</div>
+    </div>
+  </div>
+
+  <div id="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:5%"></div></div>
+    <div class="step-lbl" id="step-lbl"></div>
+  </div>
+
+  <div class="chat" id="chat"></div>
+  <div id="typing" class="typing hidden"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+
+  <div id="opts-area" class="opts hidden"></div>
+  <div id="multi-area" class="opts hidden"></div>
+  <div id="multi-next" class="multi-next hidden"><button class="nxt" id="nxt-btn" disabled>次へ →</button></div>
+  <div id="txt-area" class="txt-row hidden">
+    <input type="text" id="txt" />
+    <button class="send" id="send-btn">送信</button>
+  </div>
+
+  <div id="sum-area" class="hidden"></div>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const optsArea = document.getElementById('opts-area');
+const multiArea = document.getElementById('multi-area');
+const multiNext = document.getElementById('multi-next');
+const nxtBtn = document.getElementById('nxt-btn');
+const txtArea = document.getElementById('txt-area');
+const txtInput = document.getElementById('txt');
+const sendBtn = document.getElementById('send-btn');
+const sumArea = document.getElementById('sum-area');
+const typingEl = document.getElementById('typing');
+const progEl = document.getElementById('prog');
+const stepLbl = document.getElementById('step-lbl');
+const progWrap = document.getElementById('prog-wrap');
+
+let answers = {};
+let multiSel = [];
+let phase = 0;
+let aiTurns = 0;
+const MAX_TURNS = 3;
+let aiConv = [];
+
+const PHASES = [
+  {key:'area',label:'ステップ 1 / 5',prog:15,q:'はじめに、今日一番気になる部位・症状を教えてください。',type:'choice',opts:['首・肩','腰・背中','膝・脚','頭・目・耳','腕・肘・手','お腹・胃腸','全身のだるさ','その他（自由入力）']},
+  {key:'duration',label:'ステップ 2 / 5',prog:30,q:'その症状はいつ頃から続いていますか？',type:'choice',opts:['今日・昨日（急に）','1週間以内','2〜4週間','1〜3ヶ月','3ヶ月〜1年','1年以上']},
+  {key:'quality',label:'ステップ 3 / 5',prog:45,q:'どんな感じの不調ですか？（複数選択できます）',type:'multi',opts:['鈍く重い・だるい','ズキズキ・ズーン','張り・こわばり','刺すような痛み','しびれ・麻痺感','熱感','冷え・冷感','動かすと悪化']},
+  {key:'trigger',label:'ステップ 4 / 5',prog:60,q:'症状が出やすい・悪くなる場面はどれですか？',type:'choice',opts:['朝・起床時','長時間同じ姿勢','天気・気温の変化','運動・動作時','夜・就寝前','ストレスを感じたとき','特に決まっていない']},
+  {key:'hope',label:'ステップ 5 / 5',prog:75,q:'今日の施術でどうなりたいですか？自由にお話しください。',type:'free',placeholder:'例：痛みを和らげたい、肩こりをほぐしたい、ぐっすり眠れるようになりたい…'}
+];
+
+function hideAll(){
+  optsArea.classList.add('hidden');
+  multiArea.classList.add('hidden');
+  multiNext.classList.add('hidden');
+  txtArea.classList.add('hidden');
+}
+
+function addBubble(text, who){
+  const b = document.createElement('div');
+  b.className = 'bubble ' + who;
+  b.textContent = text;
+  chat.appendChild(b);
+  b.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+function showTyping(){
+  chat.appendChild(typingEl);
+  typingEl.classList.remove('hidden');
+  typingEl.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+function hideTyping(){
+  typingEl.classList.add('hidden');
+  document.getElementById('wrap').appendChild(typingEl);
+}
+
+function setProgress(pct, label){
+  progEl.style.width = pct + '%';
+  stepLbl.textContent = label;
+}
+
+function renderPhase(){
+  const p = PHASES[phase];
+  setProgress(p.prog, p.label);
+  showTyping();
+  setTimeout(()=>{
+    hideTyping();
+    let q = p.q;
+    if(p.key==='quality' && answers.area) q = '「' + answers.area + '」ですね。' + q;
+    if(p.key==='trigger' && answers.quality) q = 'なるほど。' + q;
+    addBubble(q, 'ai');
+    renderInput(p);
+  }, 800);
+}
+
+function renderInput(p){
+  hideAll();
+  multiSel = [];
+
+  if(p.type==='choice'){
+    optsArea.classList.remove('hidden');
+    optsArea.innerHTML = '';
+    p.opts.forEach(o=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = o;
+      b.addEventListener('click',()=>{
+        if(o==='その他（自由入力）'){
+          optsArea.classList.add('hidden');
+          txtArea.classList.remove('hidden');
+          txtInput.placeholder='詳しく教えてください';
+          txtInput.focus();
+        } else {
+          addBubble(o,'usr');
+          answers[p.key]=o;
+          hideAll();
+          phase++;
+          setTimeout(()=> phase < PHASES.length ? renderPhase() : startAIDeepDive(), 500);
+        }
+      });
+      optsArea.appendChild(b);
+    });
+
+  } else if(p.type==='multi'){
+    multiArea.classList.remove('hidden');
+    multiNext.classList.remove('hidden');
+    multiArea.innerHTML='';
+    nxtBtn.disabled=true;
+    p.opts.forEach(o=>{
+      const b = document.createElement('button');
+      b.className='opt';
+      b.textContent=o;
+      b.addEventListener('click',()=>{
+        if(multiSel.includes(o)){multiSel=multiSel.filter(x=>x!==o);b.classList.remove('on');}
+        else{multiSel.push(o);b.classList.add('on');}
+        nxtBtn.disabled=multiSel.length===0;
+      });
+      multiArea.appendChild(b);
+    });
+    nxtBtn.onclick=()=>{
+      const val=multiSel.join('、');
+      addBubble(val,'usr');
+      answers[p.key]=val;
+      hideAll();
+      phase++;
+      setTimeout(()=> phase < PHASES.length ? renderPhase() : startAIDeepDive(), 500);
+    };
+
+  } else if(p.type==='free'){
+    txtArea.classList.remove('hidden');
+    txtInput.placeholder=p.placeholder||'';
+    txtInput.value='';
+    txtInput.focus();
+    sendBtn.onclick=()=>{
+      const val=txtInput.value.trim();
+      if(!val) return;
+      addBubble(val,'usr');
+      answers[p.key]=val;
+      txtInput.value='';
+      hideAll();
+      phase++;
+      setTimeout(()=> phase < PHASES.length ? renderPhase() : startAIDeepDive(), 500);
+    };
+    txtInput.onkeydown=e=>{ if(e.key==='Enter') sendBtn.onclick(); };
+  }
+}
+
+async function startAIDeepDive(){
+  setProgress(80,'AIが詳しく確認します');
+  hideAll();
+
+  const ctx = `患者の問診情報（鍼灸治療院養源堂 西小山院）:
+- 気になる部位: ${answers.area||'不明'}
+- 症状の期間: ${answers.duration||'不明'}
+- 症状の特徴: ${answers.quality||'不明'}
+- 悪化するタイミング: ${answers.trigger||'不明'}
+- 施術への希望: ${answers.hope||'不明'}`;
+
+  const sys = `あなたは鍼灸治療院養源堂 西小山院の問診アシスタントです。
+${ctx}
+
+上記をもとに、施術に役立つ追加情報を引き出すため、1〜2問だけ質問してください。
+- やさしく親しみやすい話し言葉で
+- 専門用語は避ける
+- 患者の回答に自然につなげる
+- 具体的で答えやすい質問に
+- 選択肢を提示してもよい`;
+
+  aiConv = [];
+  await callAI(sys, null);
+}
+
+async function callAI(sys, userMsg){
+  showTyping();
+  if(userMsg) aiConv.push({role:'user', content:userMsg});
+  const messages = aiConv.length > 0 ? aiConv : [{role:'user',content:'最初の追加質問をしてください。'}];
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:sys,messages})
+    });
+    const data = await resp.json();
+    const aiText = data.content.map(i=>i.text||'').join('').trim();
+    aiConv.push({role:'assistant',content:aiText});
+    hideTyping();
+    addBubble(aiText,'ai');
+    aiTurns++;
+
+    if(aiTurns < MAX_TURNS){
+      txtArea.classList.remove('hidden');
+      txtInput.placeholder='お答えください…';
+      txtInput.value='';
+      txtInput.focus();
+      sendBtn.onclick=()=>{
+        const val=txtInput.value.trim();
+        if(!val) return;
+        addBubble(val,'usr');
+        answers['ai_q'+aiTurns]=val;
+        aiConv.push({role:'user',content:val});
+        txtInput.value='';
+        hideAll();
+        callAI(sys, null);
+      };
+      txtInput.onkeydown=e=>{ if(e.key==='Enter') sendBtn.onclick(); };
+    } else {
+      generateSummary();
+    }
+  } catch(e){
+    hideTyping();
+    generateSummary();
+  }
+}
+
+async function generateSummary(){
+  hideAll();
+  setProgress(95,'サマリーを生成中…');
+  showTyping();
+
+  const allAnswers = Object.entries(answers).map(([k,v])=>`${k}: ${v}`).join('\n');
+  const convText = aiConv.map(m=>(m.role==='user'?'患者: ':'AI: ')+m.content).join('\n');
+
+  const prompt = `以下の問診情報と会話をもとに、鍼灸治療院養源堂 西小山院の施術者向けサマリーをJSON形式で生成してください。
+
+【問診情報】
+${allAnswers}
+
+【AI深掘り会話】
+${convText}
+
+以下のJSON形式のみで回答（余分なテキスト・バッククォート不要）:
+{
+  "greeting": "お疲れ様でした。問診が完了しました。（患者への一言・2文以内）",
+  "points": [
+    {"category":"主訴","content":"...","level":"high|mid|low"},
+    {"category":"症状の性質","content":"...","level":"mid"},
+    {"category":"誘発・増悪因","content":"...","level":"mid"},
+    {"category":"生活・環境背景","content":"...","level":"low"},
+    {"category":"施術の目標","content":"...","level":"high"},
+    {"category":"特記事項","content":"...","level":"mid"}
+  ]
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await resp.json();
+    const raw = data.content.map(i=>i.text||'').join('').trim();
+    const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    hideTyping();
+    addBubble(parsed.greeting,'ai');
+    setTimeout(()=>renderSummary(parsed.points), 600);
+  } catch(e){
+    hideTyping();
+    renderSummary([
+      {category:'主訴',content:(answers.area||'')+'（'+(answers.duration||'')+'）',level:'high'},
+      {category:'症状の性質',content:answers.quality||'記録なし',level:'mid'},
+      {category:'誘発・増悪因',content:answers.trigger||'記録なし',level:'mid'},
+      {category:'施術の目標',content:answers.hope||'記録なし',level:'high'},
+    ]);
+  }
+}
+
+function renderSummary(points){
+  setProgress(100,'問診完了');
+  progWrap.classList.add('hidden');
+  const cls = {high:'tr',mid:'ta',low:'tg'};
+  let html = '<div class="sum-card"><div class="sum-title">施術者向けサマリー ／ 鍼灸治療院養源堂 西小山院</div>';
+  points.forEach(p=>{
+    html += `<div class="sum-row"><span class="tag ${cls[p.level]||'tg'}">${p.category}</span><span>${p.content}</span></div>`;
+  });
+  html += '</div><button class="restart" id="restart-btn">新しい問診を始める</button>';
+  sumArea.innerHTML = html;
+  sumArea.classList.remove('hidden');
+  sumArea.scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('restart-btn').addEventListener('click',()=>{
+    phase=0;answers={};aiTurns=0;aiConv=[];multiSel=[];
+    chat.innerHTML='';
+    sumArea.classList.add('hidden');
+    sumArea.innerHTML='';
+    progWrap.classList.remove('hidden');
+    progEl.style.width='5%';
+    renderPhase();
+  });
+}
+
+sendBtn.addEventListener('click',()=>{});
+txtInput.addEventListener('keydown',e=>{ if(e.key==='Enter'&&sendBtn.onclick) sendBtn.onclick(); });
+renderPhase();
+</script>
